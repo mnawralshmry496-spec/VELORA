@@ -1,136 +1,317 @@
-// بيانات المنتجات تجريبية. استبدلها بمنتجات VELORA الحقيقية قبل الإطلاق.
+// بيانات تجريبية — استبدل الصور والوصف بمنتجات VELORA الحقيقية.
 const products = [
-  {id:1,name:"تيشيرت VELORA 01",category:"shirts",categoryName:"تيشيرتات",description:"تيشيرت من المجموعة الأولى. أضف وصف القماش والقصة والتفاصيل بعد اعتماد المنتج النهائي.",price:15000,image:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85",tag:"NEW",sizes:["S","M","L","XL"],colors:["أبيض","أسود"]},
-  {id:2,name:"تيشيرت VELORA 02",category:"shirts",categoryName:"تيشيرتات",description:"قطعة بتصميم بسيط من مجموعة VELORA الأولى. الصور الحالية للعرض التجريبي فقط.",price:15000,image:"https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=900&q=85",tag:"LIMITED",sizes:["S","M","L","XL"],colors:["أبيض","أسود"]},
-  {id:3,name:"تيشيرت VELORA 03",category:"shirts",categoryName:"تيشيرتات",description:"أضف هنا تفاصيل الخامة والقياس والعناية بالقطعة بعد تثبيت مواصفاتها.",price:15000,image:"https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=85",tag:"NEW",sizes:["S","M","L","XL"],colors:["أبيض","أسود"]},
-  {id:4,name:"عطر VELORA 01",category:"perfumes",categoryName:"عطور",description:"عطر من مجموعة VELORA. أضف الحجم والنفحات العطرية ومدة الثبات بعد اعتماد المنتج.",price:25000,image:"https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85",tag:"NEW",sizes:["30 مل","50 مل","100 مل"],colors:["حسب التوفر"]},
-  {id:5,name:"عطر VELORA 02",category:"perfumes",categoryName:"عطور",description:"أضف وصف الرائحة والمكونات والحجم عند تجهيز بيانات المنتج الحقيقية.",price:25000,image:"https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=85",tag:"NEW",sizes:["30 مل","50 مل","100 مل"],colors:["حسب التوفر"]}
+  {id:1,name:"تيشيرت VELORA 01",category:"shirts",categoryName:"تيشيرتات",description:"تيشيرت من المجموعة الأولى. أضف تفاصيل القماش والقصة بعد اعتماد المنتج.",price:15000,image:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85",tag:"NEW",sizes:["S","M","L","XL"],colors:["أبيض","أسود"]},
+  {id:2,name:"تيشيرت VELORA 02",category:"shirts",categoryName:"تيشيرتات",description:"قطعة بتصميم بسيط من مجموعة VELORA الأولى.",price:15000,image:"https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=900&q=85",tag:"LIMITED",sizes:["S","M","L","XL"],colors:["أبيض","أسود"]},
+  {id:3,name:"تيشيرت VELORA 03",category:"shirts",categoryName:"تيشيرتات",description:"أضف تفاصيل الخامة والقياس والعناية بالقطعة.",price:15000,image:"https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=85",tag:"NEW",sizes:["S","M","L","XL"],colors:["أبيض","أسود"]},
+  {id:4,name:"عطر VELORA 01",category:"perfumes",categoryName:"عطور",description:"عطر من مجموعة VELORA. أضف الحجم والنفحات العطرية.",price:25000,image:"https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85",tag:"NEW",sizes:["30 مل","50 مل","100 مل"],colors:["حسب التوفر"]},
+  {id:5,name:"عطر VELORA 02",category:"perfumes",categoryName:"عطور",description:"أضف وصف الرائحة والمكونات والحجم.",price:25000,image:"https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=85",tag:"NEW",sizes:["30 مل","50 مل","100 مل"],colors:["حسب التوفر"]}
 ];
 
-// غيّر الرقم إلى رقم واتسابك بصيغة دولية من دون + أو مسافات.
+// ضع رقم واتسابك الدولي دون + أو مسافات.
 const WHATSAPP_NUMBER = "9647XXXXXXXXX";
 const CURRENCY = "د.ع";
-const formatPrice = (amount) => new Intl.NumberFormat("en-US").format(amount) + " " + CURRENCY;
-let cart = JSON.parse(localStorage.getItem("velora-cart") || "[]").map((item,index)=>({
-  ...item,
-  cartId: item.cartId || `legacy-${item.id}-${index}-${item.key || "item"}`
-}));
-const $ = (id) => document.getElementById(id);
-let activeCategory = "all";
+const FREE_SHIPPING_LIMIT = 40000;
+const SHIPPING_FEE = 5000; // عدّلها إذا تغيّرت أجرة التوصيل للطلبات الأقل من حد المجاني.
 
-function renderProducts(){
-  const shown = activeCategory === "all" ? products : products.filter(p => p.category === activeCategory);
-  $("productGrid").innerHTML = shown.map(p => `
+const $ = id => document.getElementById(id);
+const formatPrice = n => new Intl.NumberFormat("en-US").format(n) + " " + CURRENCY;
+
+let activeCategory = "all";
+let cart = [];
+let detailQuantity = 1;
+let removeTimers = new Map();
+
+try {
+  cart = JSON.parse(localStorage.getItem("velora-cart") || "[]");
+  if (!Array.isArray(cart)) cart = [];
+} catch (e) {
+  cart = [];
+}
+cart = cart.map((x, i) => ({
+  ...x,
+  qty: Math.max(1, Number(x.qty) || 1),
+  cartId: x.cartId || `old-${x.id}-${i}`
+}));
+
+function getSubtotal() {
+  return cart.reduce((sum, item) => {
+    const product = products.find(p => p.id === item.id);
+    return sum + (product ? product.price * item.qty : 0);
+  }, 0);
+}
+
+function getShipping(subtotal = getSubtotal()) {
+  if (!subtotal) return 0;
+  return subtotal > FREE_SHIPPING_LIMIT ? 0 : SHIPPING_FEE;
+}
+
+function renderProducts() {
+  const list = activeCategory === "all"
+    ? products
+    : products.filter(p => p.category === activeCategory);
+
+  $("productGrid").innerHTML = list.map(p => `
     <article class="product-card">
-      <div class="product-image" onclick="openProduct(${p.id})">
+      <div class="product-image" onclick="openProduct(${p.id})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProduct(${p.id})}">
         <img src="${p.image}" alt="${p.name}" loading="lazy">
         <span class="product-tag">${p.tag}</span>
         <button class="quick-add" onclick="event.stopPropagation();openProduct(${p.id})">اختر القياس ＋</button>
       </div>
-      <div class="product-info"><div><h3>${p.name}</h3><p>${p.categoryName}</p></div><span class="product-price">${formatPrice(p.price)}</span></div>
-    </article>`).join("");
+      <div class="product-info">
+        <div><h3>${p.name}</h3><p>${p.categoryName}</p></div>
+        <span class="product-price">${formatPrice(p.price)}</span>
+      </div>
+    </article>
+  `).join("");
 }
+
 $("categoryFilters").querySelectorAll("button").forEach(button => {
   button.addEventListener("click", () => {
     activeCategory = button.dataset.category;
-    $("categoryFilters").querySelectorAll("button").forEach(b => b.classList.toggle("active", b === button));
+    $("categoryFilters").querySelectorAll("button").forEach(item => {
+      item.classList.toggle("active", item === button);
+    });
     renderProducts();
   });
 });
 
-function openProduct(id){
-  const p = products.find(x => x.id === id);
-  if(!p) return;
+function openProduct(id) {
+  const product = products.find(p => p.id === id);
+  if (!product) return;
+
+  detailQuantity = 1;
   $("productModalBody").innerHTML = `
     <div class="product-detail">
-      <img src="${p.image}" alt="${p.name}">
+      <div class="product-detail-media">
+        <img src="${product.image}" alt="${product.name}">
+        <span class="detail-tag">${product.tag}</span>
+      </div>
       <div class="product-detail-copy">
-        <p class="eyebrow">${p.categoryName}</p><h3>${p.name}</h3>
-        <div class="detail-price">${formatPrice(p.price)}</div>
-        <p>${p.description}</p>
-        <label>اختر المقاس / الحجم
-          <select id="detailSize">${p.sizes.map(s=>`<option>${s}</option>`).join("")}</select>
+        <p class="eyebrow">${product.categoryName}</p>
+        <h3>${product.name}</h3>
+        <div class="detail-price">${formatPrice(product.price)}</div>
+        <p>${product.description}</p>
+        <div class="detail-divider"></div>
+        <label>المقاس / الحجم
+          <select id="detailSize">${product.sizes.map(size => `<option>${size}</option>`).join("")}</select>
         </label>
         <label>اللون
-          <select id="detailColor">${p.colors.map(c=>`<option>${c}</option>`).join("")}</select>
+          <select id="detailColor">${product.colors.map(color => `<option>${color}</option>`).join("")}</select>
         </label>
-        <button class="button button-dark full-button" onclick="addDetailToCart(${p.id})">أضف إلى السلة</button>
+        <div class="detail-quantity">
+          <span>الكمية</span>
+          <div class="detail-quantity-control">
+            <button type="button" onclick="changeDetailQty(1)" aria-label="زيادة الكمية">+</button>
+            <span id="detailQty">1</span>
+            <button type="button" onclick="changeDetailQty(-1)" aria-label="تقليل الكمية">−</button>
+          </div>
+        </div>
+        <button class="button button-dark full-button detail-add-button" onclick="addDetailToCart(${product.id})">أضف إلى السلة</button>
+        <p class="detail-delivery">✧ توصيل مجاني للطلبات التي تتجاوز 40,000 د.ع</p>
       </div>
-    </div>`;
+    </div>
+  `;
+
   $("productModal").classList.add("active");
+  document.body.classList.add("modal-open");
 }
-function addDetailToCart(id){
+
+function changeDetailQty(amount) {
+  detailQuantity = Math.max(1, detailQuantity + amount);
+  $("detailQty").textContent = detailQuantity;
+}
+
+function closeProduct() {
+  $("productModal").classList.remove("active");
+  document.body.classList.remove("modal-open");
+}
+
+$("productModalClose").addEventListener("click", closeProduct);
+
+function addDetailToCart(id) {
   const size = $("detailSize").value;
   const color = $("detailColor").value;
   const key = `${id}-${size}-${color}`;
-  const found = cart.find(item => item.key === key);
-  if(found) found.qty++;
-  else cart.push({id,qty:1,size,color,key,cartId:`${Date.now()}-${Math.random().toString(36).slice(2,8)}`});
-  saveCart();
-  $("productModal").classList.remove("active");
-  openCart();
-}
-$("productModalClose").addEventListener("click",()=>$("productModal").classList.remove("active"));
+  const existing = cart.find(item => item.key === key);
 
-function saveCart(){localStorage.setItem("velora-cart",JSON.stringify(cart));renderCart();}
-function addToCart(id){
-  const p=products.find(x=>x.id===id);
-  const size=p.sizes[0], color=p.colors[0], key=`${id}-${size}-${color}`;
-  const found=cart.find(item=>item.key===key);
-  if(found) found.qty++; else cart.push({id,qty:1,size,color,key,cartId:`${Date.now()}-${Math.random().toString(36).slice(2,8)}`});
-  saveCart();openCart();
+  if (existing) {
+    existing.qty += detailQuantity;
+  } else {
+    cart.push({
+      id,
+      qty: detailQuantity,
+      size,
+      color,
+      key,
+      cartId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    });
+  }
+
+  saveCart();
+  closeProduct();
+  openCart();
+  $("cartOpen").classList.remove("bump");
+  void $("cartOpen").offsetWidth;
+  $("cartOpen").classList.add("bump");
 }
-function renderCart(){
-  $("cartCount").textContent=cart.reduce((sum,item)=>sum+item.qty,0);
-  $("cartItems").innerHTML=cart.length?cart.map(item=>{
-    const p=products.find(x=>x.id===item.id);
-    return `<div class="cart-item"><img src="${p.image}" alt=""><div><h3>${p.name}</h3><p>${item.size || "غير محدد"} · ${item.color || "غير محدد"}</p><p>${formatPrice(p.price)} للقطعة</p><p><button class="remove-item" onclick="removeItem('${item.cartId}')">حذف المنتج</button></p></div><div><button class="remove-item" onclick="changeQty('${item.cartId}',1)">＋</button><br><span>${item.qty}</span><br><button class="remove-item" onclick="changeQty('${item.cartId}',-1)">−</button></div></div>`;
-  }).join(""):`<div class="empty-cart">سلتك فارغة حالياً.</div>`;
-  const total = cart.reduce((sum,item) => {
+
+function saveCart() {
+  localStorage.setItem("velora-cart", JSON.stringify(cart));
+  renderCart();
+}
+
+function renderCart() {
+  const count = cart.reduce((sum, item) => sum + item.qty, 0);
+  const subtotal = getSubtotal();
+  const shipping = getShipping(subtotal);
+  const total = subtotal + shipping;
+
+  $("cartCount").textContent = count;
+  $("drawerCount").textContent = count;
+  $("cartSubtotal").textContent = formatPrice(subtotal);
+  $("cartShipping").textContent = subtotal
+    ? (shipping === 0 ? "مجاني" : formatPrice(shipping))
+    : "—";
+  $("cartTotal").textContent = subtotal ? formatPrice(total) : "—";
+
+  if (!cart.length) {
+    $("cartItems").innerHTML = `
+      <div class="empty-cart">
+        <span>♡</span>
+        <p>سلتك فارغة حالياً.</p>
+        <a href="#collection" id="emptyShop">اكتشف المجموعة</a>
+      </div>
+    `;
+    $("shippingProgress").innerHTML = "أضيفي منتجات إلى سلتك لعرض عروض التوصيل.";
+    const emptyShop = $("emptyShop");
+    emptyShop.addEventListener("click", closeCart);
+    return;
+  }
+
+  $("cartItems").innerHTML = cart.map(item => {
     const product = products.find(p => p.id === item.id);
-    return sum + (product ? product.price * item.qty : 0);
-  }, 0);
-  $("cartTotal").textContent=cart.length?formatPrice(total):"—";
+    if (!product) return "";
+    return `
+      <article class="cart-item" data-cart-id="${item.cartId}">
+        <img src="${product.image}" alt="${product.name}">
+        <div class="cart-item-info">
+          <h3>${product.name}</h3>
+          <p>${item.size || "غير محدد"} · ${item.color || "غير محدد"}</p>
+          <p class="cart-unit-price">${formatPrice(product.price * item.qty)}</p>
+          <button class="remove-item" onclick="removeItem('${item.cartId}')">إزالة المنتج</button>
+        </div>
+        <div class="quantity-control">
+          <button onclick="changeQty('${item.cartId}',1)" aria-label="زيادة">＋</button>
+          <span>${item.qty}</span>
+          <button onclick="changeQty('${item.cartId}',-1)" aria-label="تقليل">−</button>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  if (subtotal > FREE_SHIPPING_LIMIT) {
+    $("shippingProgress").innerHTML = `
+      <strong>مبروك! حصلتِ على التوصيل المجاني.</strong>
+      <div class="shipping-progress-track"><div class="shipping-progress-fill" style="width:100%"></div></div>
+    `;
+  } else {
+    const remaining = FREE_SHIPPING_LIMIT - subtotal;
+    const progress = Math.min(100, (subtotal / FREE_SHIPPING_LIMIT) * 100);
+    $("shippingProgress").innerHTML = `
+      أضيفي منتجات بقيمة <strong>${formatPrice(remaining)}</strong> لتحصلي على توصيل مجاني.
+      <div class="shipping-progress-track"><div class="shipping-progress-fill" style="width:${progress}%"></div></div>
+    `;
+  }
 }
-function changeQty(cartId,delta){
-  const item=cart.find(x=>x.cartId===cartId);
-  if(!item)return;
-  item.qty+=delta;
-  if(item.qty<=0)cart=cart.filter(x=>x.cartId!==cartId);
+
+function changeQty(id, delta) {
+  const item = cart.find(x => x.cartId === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) {
+    removeItem(id);
+    return;
+  }
   saveCart();
 }
-function removeItem(cartId){
-  cart=cart.filter(x=>x.cartId!==cartId);
-  saveCart();
+
+function removeItem(id) {
+  const element = [...$("cartItems").querySelectorAll(".cart-item")]
+    .find(item => item.dataset.cartId === id);
+
+  if (!element) {
+    cart = cart.filter(item => item.cartId !== id);
+    saveCart();
+    return;
+  }
+
+  element.classList.add("is-removing");
+  const oldTimer = removeTimers.get(id);
+  if (oldTimer) clearTimeout(oldTimer);
+
+  const timer = setTimeout(() => {
+    cart = cart.filter(item => item.cartId !== id);
+    removeTimers.delete(id);
+    saveCart();
+  }, 250);
+
+  removeTimers.set(id, timer);
 }
-function openCart(){$("overlay").classList.add("active");$("cartDrawer").classList.add("active");}
-function closeCart(){$("overlay").classList.remove("active");$("cartDrawer").classList.remove("active");}
-$("cartOpen").addEventListener("click",openCart);
-$("cartClose").addEventListener("click",closeCart);
-$("overlay").addEventListener("click",closeCart);
-$("checkoutOpen").addEventListener("click",()=>{
-  if(!cart.length){alert("أضف منتجاً إلى السلة أولاً.");return;}
-  closeCart();$("checkoutModal").classList.add("active");$("orderResult").hidden=true;$("checkoutForm").hidden=false;
+
+function openCart() {
+  $("overlay").classList.add("active");
+  $("cartDrawer").classList.add("active");
+  $("cartDrawer").setAttribute("aria-hidden", "false");
+  document.body.classList.add("drawer-open");
+}
+
+function closeCart() {
+  $("overlay").classList.remove("active");
+  $("cartDrawer").classList.remove("active");
+  $("cartDrawer").setAttribute("aria-hidden", "true");
+  document.body.classList.remove("drawer-open");
+}
+
+$("cartOpen").addEventListener("click", openCart);
+$("cartClose").addEventListener("click", closeCart);
+$("overlay").addEventListener("click", closeCart);
+
+$("checkoutOpen").addEventListener("click", () => {
+  if (!cart.length) {
+    alert("أضف منتجاً إلى السلة أولاً.");
+    return;
+  }
+  closeCart();
+  $("checkoutModal").classList.add("active");
+  document.body.classList.add("modal-open");
+  $("orderResult").hidden = true;
+  $("checkoutForm").hidden = false;
 });
-$("checkoutClose").addEventListener("click",()=>$("checkoutModal").classList.remove("active"));
-$("checkoutForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  const data=new FormData(e.target);
-  const lines=cart.map((item,index)=>{
-    const p=products.find(x=>x.id===item.id);
-    const size=item.size || "غير محدد";
-    const color=item.color || (p && p.colors && p.colors[0]) || "غير محدد";
-    return `${index+1}) ${p ? p.name : "منتج"}\n   المقاس/الحجم: ${size}\n   اللون: ${color}\n   الكمية: ${item.qty}`;
+
+$("checkoutClose").addEventListener("click", () => {
+  $("checkoutModal").classList.remove("active");
+  document.body.classList.remove("modal-open");
+});
+
+$("checkoutForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const data = new FormData(event.target);
+  const subtotal = getSubtotal();
+  const shipping = getShipping(subtotal);
+  const total = subtotal + shipping;
+
+  const lines = cart.map((item, index) => {
+    const product = products.find(p => p.id === item.id);
+    return `${index + 1}) ${product ? product.name : "منتج"}\nالمقاس/الحجم: ${item.size || "غير محدد"}\nاللون: ${item.color || "غير محدد"}\nالكمية: ${item.qty}`;
   }).join("\n\n");
-  const total = cart.reduce((sum,item) => {
-    const p = products.find(x => x.id === item.id);
-    return sum + (p ? p.price * item.qty : 0);
-  }, 0);
+
   const priceLines = cart.map(item => {
-    const p = products.find(x => x.id === item.id);
-    return `• ${p ? p.name : "منتج"} — ${formatPrice(p ? p.price * item.qty : 0)}`;
+    const product = products.find(p => p.id === item.id);
+    return `• ${product ? product.name : "منتج"} × ${item.qty} — ${formatPrice(product ? product.price * item.qty : 0)}`;
   }).join("\n");
-  const message =
+
+  $("orderText").value =
 `*طلب جديد — VELORA*
 ━━━━━━━━━━━━━━━━━━
 *بيانات الزبون*
@@ -144,25 +325,73 @@ ${lines}
 
 *تفاصيل الأسعار*
 ${priceLines}
+قيمة المنتجات: ${formatPrice(subtotal)}
+التوصيل: ${shipping === 0 ? "مجاني" : formatPrice(shipping)}
+*الإجمالي النهائي: ${formatPrice(total)}*
 
-━━━━━━━━━━━━━━━━━━
-*الإجمالي: ${formatPrice(total)}*
-التوصيل: يُحدد عند التأكيد
+التوصيل داخل مدينة الموصل.
 شكراً لاختياركم VELORA.`;
-  $("orderText").value=message;$("checkoutForm").hidden=true;$("orderResult").hidden=false;
+
+  $("checkoutForm").hidden = true;
+  $("orderResult").hidden = false;
 });
-$("copyOrder").addEventListener("click",async()=>{
-  try{await navigator.clipboard.writeText($("orderText").value);$("copyOrder").textContent="تم النسخ";}catch(e){$("orderText").select();document.execCommand("copy");$("copyOrder").textContent="تم النسخ";}
+
+$("copyOrder").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("orderText").value);
+  } catch (error) {
+    $("orderText").select();
+    document.execCommand("copy");
+  }
+  $("copyOrder").textContent = "تم النسخ ✓";
 });
-$("sendWhatsApp").addEventListener("click",()=>{
-  if(WHATSAPP_NUMBER.includes("X")){
-    alert("قبل الاستخدام، افتح app.js واستبدل WHATSAPP_NUMBER برقم واتسابك بصيغة دولية، مثال: 9647XXXXXXXXX");
+
+$("sendWhatsApp").addEventListener("click", () => {
+  if (WHATSAPP_NUMBER.includes("X")) {
+    alert("استبدل WHATSAPP_NUMBER في app.js برقم واتساب البراند.");
     return;
   }
-  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent($("orderText").value)}`;
-  window.open(url,"_blank","noopener,noreferrer");
+  window.open(
+    `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent($("orderText").value)}`,
+    "_blank",
+    "noopener,noreferrer"
+  );
 });
-$("menuToggle").addEventListener("click",()=>$("mainNav").classList.toggle("open"));
-$("mainNav").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>$("mainNav").classList.remove("open")));
-$("year").textContent=new Date().getFullYear();
-renderProducts();renderCart();
+
+$("menuToggle").addEventListener("click", () => {
+  const isOpen = $("mainNav").classList.toggle("open");
+  $("menuToggle").setAttribute("aria-expanded", String(isOpen));
+});
+
+$("mainNav").querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => {
+    $("mainNav").classList.remove("open");
+    $("menuToggle").setAttribute("aria-expanded", "false");
+  });
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeCart();
+    closeProduct();
+    $("checkoutModal").classList.remove("active");
+    document.body.classList.remove("modal-open");
+    $("mainNav").classList.remove("open");
+    $("menuToggle").setAttribute("aria-expanded", "false");
+  }
+});
+
+// فتح سؤال واحد في كل مرة لتقليل طول القسم.
+document.querySelectorAll(".faq-item").forEach(item => {
+  item.addEventListener("toggle", () => {
+    if (item.open) {
+      document.querySelectorAll(".faq-item").forEach(other => {
+        if (other !== item) other.open = false;
+      });
+    }
+  });
+});
+
+$("year").textContent = new Date().getFullYear();
+renderProducts();
+renderCart();
