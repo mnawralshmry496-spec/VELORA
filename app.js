@@ -8,7 +8,7 @@ const products = [
 ];
 
 // ضع رقم واتسابك الدولي دون + أو مسافات.
-const WHATSAPP_NUMBER = "9647XXXXXXXXX";
+const WHATSAPP_NUMBER = "9647746968898";
 const CURRENCY = "د.ع";
 const FREE_SHIPPING_LIMIT = 40000;
 const SHIPPING_FEE = 5000; // عدّلها إذا تغيّرت أجرة التوصيل للطلبات الأقل من حد المجاني.

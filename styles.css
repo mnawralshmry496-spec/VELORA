@@ -227,3 +227,20 @@ footer{background:#30272b;color:#fff;padding:55px 8% 20px}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+
+
+
+
+
+
+
+
+/* تثبيت رأس نافذة تفاصيل المنتج أثناء التمرير */
+.product-modal .modal-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #fff;
+}
